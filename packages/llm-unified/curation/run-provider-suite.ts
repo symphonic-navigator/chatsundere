@@ -118,20 +118,30 @@ for (const o of targets) {
   console.log(
     `\n${'='.repeat(72)}\nOFFERING ${ref}  reasoning=${JSON.stringify(o.profile.reasoning)}\n${'='.repeat(72)}`,
   );
-  const binding = makeLiveBinding({ offeringRef: ref, providerConfig, apiKey, adapter, tools });
-  const core = await runSuite(coreScenario, permutationsForReasoning(o.profile.reasoning), binding);
-  console.log(renderSuiteReport(core));
-  const c = tally(core);
-  let line = `| ${ref} | core ${c.pass}/${c.pass + c.fail}`;
-  if (o.profile.vision) {
-    const visionBinding = makeLiveBinding({ offeringRef: ref, providerConfig, apiKey, adapter });
-    const vision = await runSuite(visionScenario, VISION_PERM, visionBinding);
-    console.log(renderSuiteReport(vision));
-    const v = tally(vision);
-    line += `, vision ${v.pass}/${v.pass + v.fail}`;
-    c.failed.push(...v.failed.map((f) => `vision:${f}`));
+  // A transport failure (socket reset, timeout) ends this offering, not the run.
+  try {
+    const binding = makeLiveBinding({ offeringRef: ref, providerConfig, apiKey, adapter, tools });
+    const core = await runSuite(
+      coreScenario,
+      permutationsForReasoning(o.profile.reasoning),
+      binding,
+    );
+    console.log(renderSuiteReport(core));
+    const c = tally(core);
+    let line = `| ${ref} | core ${c.pass}/${c.pass + c.fail}`;
+    if (o.profile.vision) {
+      const visionBinding = makeLiveBinding({ offeringRef: ref, providerConfig, apiKey, adapter });
+      const vision = await runSuite(visionScenario, VISION_PERM, visionBinding);
+      console.log(renderSuiteReport(vision));
+      const v = tally(vision);
+      line += `, vision ${v.pass}/${v.pass + v.fail}`;
+      c.failed.push(...v.failed.map((f) => `vision:${f}`));
+    }
+    summary.push(`${line} | ${c.failed.length === 0 ? 'PASS' : c.failed.join(', ')} |`);
+  } catch (err) {
+    console.error(`run aborted for ${ref}:`, err);
+    summary.push(`| ${ref} | — | aborted: ${err instanceof Error ? err.message : String(err)} |`);
   }
-  summary.push(`${line} | ${c.failed.length === 0 ? 'PASS' : c.failed.join(', ')} |`);
 }
 
 console.log(`\n## Summary — ${providerId}\n\n| Offering | Assertions | Result |\n|---|---|---|`);
