@@ -1,4 +1,7 @@
 [tools]
-bun = "latest"
+# Pinned to the minor the runtime image uses (apps/backend/Dockerfile). Bun
+# 1.5.0 rejects the placeholder `x` in the Ed25519 JWK of
+# apps/auth-service/src/jwt/keys.ts; lift the pin once that is fixed.
+bun = "1.4"
 node = "20"
 pnpm = "9"
