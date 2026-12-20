@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 import { getProxyAuthSource } from './proxy-auth.js';
+import type { RetryEvent } from './retry.js';
 import type { ProviderConfig } from './types.js';
 
 /** Callback interface for observing resolved request and response data without re-implementing transport. */
 export interface StreamDiagnosticsSink {
   onRequest(info: { method: string; url: string; headers: Record<string, string> }): void;
   onResponse(info: { status: number; statusText: string; headers: Record<string, string> }): void;
+  /**
+   * Fired for each failed attempt that is about to be retried. `onResponse`
+   * only sees the final response, so without this the transient failures
+   * before it are invisible in a diagnostic timeline.
+   */
+  onRetry?(event: RetryEvent): void;
 }
 
 /** Request headers whose values must never reach diagnostics. */

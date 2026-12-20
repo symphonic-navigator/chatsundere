@@ -732,3 +732,46 @@ describe('composeWire sampling', () => {
     expect(Object.keys(composed.body)).toEqual(Object.keys(directWire.body));
   });
 });
+
+describe('streamCompletion retry diagnostics', () => {
+  it('reports each retried attempt to the diagnostics sink as well as onRetry', async () => {
+    const oldFetch = globalThis.fetch;
+    let calls = 0;
+    // Retry-After: 0 keeps the backoff at zero so the test does not sleep.
+    globalThis.fetch = mock(async () => {
+      calls += 1;
+      return calls < 3
+        ? new Response('{}', { status: 503, headers: { 'retry-after': '0' } })
+        : new Response(sseBody, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    }) as unknown as typeof fetch;
+    const sinkEvents: { attempt: number; status?: number }[] = [];
+    const retryEvents: number[] = [];
+    const responses: number[] = [];
+    try {
+      for await (const _ of streamCompletion({
+        provider: nanoGpt,
+        providerConfig: { baseUrl: nanoGpt.baseUrl, routing: { kind: 'direct' } },
+        apiKey: 'test-key',
+        target: { slug: 'm' },
+        messages: [{ role: 'user', content: 'hi' }],
+        bodyExtras: {},
+        onRetry: (e) => retryEvents.push(e.attempt),
+        onDiagnostics: {
+          onRequest: () => {},
+          onResponse: (info) => responses.push(info.status),
+          onRetry: (e) => sinkEvents.push({ attempt: e.attempt, status: e.status }),
+        },
+      })) {
+        // drain
+      }
+    } finally {
+      globalThis.fetch = oldFetch;
+    }
+    expect(sinkEvents).toEqual([
+      { attempt: 0, status: 503 },
+      { attempt: 1, status: 503 },
+    ]);
+    expect(retryEvents).toEqual([0, 1]);
+    expect(responses).toEqual([200]);
+  });
+});
