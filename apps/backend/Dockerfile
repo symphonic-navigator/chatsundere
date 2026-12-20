@@ -37,7 +37,9 @@ COPY apps/sync-service/ apps/sync-service/
 COPY apps/proxy-service/ apps/proxy-service/
 
 # ---------- Runtime stage ----------
-FROM oven/bun:1-alpine
+# Pinned to 1.4 together with .mise.toml: Bun 1.5.0 rejects the placeholder `x`
+# in the Ed25519 JWK of apps/auth-service/src/jwt/keys.ts.
+FROM oven/bun:1.4-alpine
 
 ARG VERSION=0.0.0-dev
 ARG GIT_SHA=""
