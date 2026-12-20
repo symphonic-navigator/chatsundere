@@ -122,7 +122,10 @@ export async function* streamCompletion(args: StreamCompletionArgs): AsyncIterab
     operation: args.operation ?? 'stream-completion',
     initialResponseTimeoutMs: timeoutMs,
     signal: args.signal,
-    onRetry: args.onRetry,
+    onRetry: (event) => {
+      args.onRetry?.(event);
+      args.onDiagnostics?.onRetry?.(event);
+    },
     onUnauthorised: proxied
       ? async () => {
           const token = await getProxyAuthSource()?.refreshToken();

@@ -100,6 +100,13 @@ export function createDiagnosticsCollector(now: () => number = () => performance
         text: `response headers · HTTP ${info.status} ${info.statusText}${ct ? ` · content-type: ${ct}` : ''}${ce ? ` · content-encoding: ${ce} ⚠` : ''}`,
       });
     },
+    onRetry(event) {
+      const cause = event.status !== undefined ? `HTTP ${event.status}` : 'network error';
+      timeline.push({
+        atMs: rel(),
+        text: `↻ attempt ${event.attempt + 1} failed · ${cause} · retrying in ${event.delaySeconds.toFixed(1)}s`,
+      });
+    },
   };
 
   return {

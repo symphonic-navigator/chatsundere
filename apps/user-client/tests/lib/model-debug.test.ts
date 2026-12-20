@@ -27,6 +27,42 @@ const ENV: DiagnosticReport['env'] = {
 };
 
 describe('createDiagnosticsCollector', () => {
+  it('records retried attempts between the requests', () => {
+    const c = createDiagnosticsCollector(fakeClock());
+    c.sink.onRequest({ method: 'POST', url: 'https://x/chat/completions', headers: {} });
+    c.sink.onRetry?.({
+      operation: 'stream-completion',
+      attempt: 0,
+      delaySeconds: 1.04,
+      status: 503,
+      errorKind: 'status',
+    });
+    c.sink.onRequest({ method: 'POST', url: 'https://x/chat/completions', headers: {} });
+    c.sink.onRetry?.({
+      operation: 'stream-completion',
+      attempt: 1,
+      delaySeconds: 2,
+      errorKind: 'network',
+    });
+    const texts = c
+      .build({
+        kind: 'chat-failure',
+        provider: { displayName: 'nano-gpt', routing: 'direct', targetHost: 'x' },
+        model: 'm',
+        whenIso: '2026-12-20T13:38:42.139Z',
+        env: ENV,
+        outcome: 'failed',
+        outcomeDetail: 'errored',
+      })
+      .timeline.map((t) => t.text);
+    expect(texts).toEqual([
+      'request sent → POST https://x/chat/completions',
+      '↻ attempt 1 failed · HTTP 503 · retrying in 1.0s',
+      'request sent → POST https://x/chat/completions',
+      '↻ attempt 2 failed · network error · retrying in 2.0s',
+    ]);
+  });
+
   it('records request, response, first token, gaps, finish into the report', () => {
     const c = createDiagnosticsCollector(fakeClock());
     c.sink.onRequest({ method: 'POST', url: 'https://proxy/chat/completions', headers: {} });
