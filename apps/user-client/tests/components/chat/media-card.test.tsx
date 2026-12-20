@@ -184,13 +184,19 @@ describe('MediaCard', () => {
     await seed('a1', 'audio');
     renderCard([saved(1, 'a1')]);
     expect(screen.getByText('ElevenLabs · creative_generate_in_flow')).toBeTruthy();
+    // Let the card finish loading the bytes, or its effect outlives the test and
+    // reads the client-data DB after afterEach has closed it.
+    await waitFor(() =>
+      expect(document.querySelector('[data-media-element="a1"]')?.getAttribute('src')).toBeTruthy(),
+    );
   });
 
   it('shows a saved audio file with its duration before play', async () => {
     await seed('a1', 'audio');
     renderCard([saved(1, 'a1')]);
     const play = await screen.findByRole('button', { name: 'Play Audio 1' });
-    expect(play.getAttribute('aria-disabled')).not.toBe('true');
+    // The button appears disabled first and enables once the bytes are loaded.
+    await waitFor(() => expect(play.getAttribute('aria-disabled')).not.toBe('true'));
     expect(screen.getByText('0:00 / 0:46')).toBeTruthy();
     const seek = screen.getByRole('slider', { name: 'Seek Audio 1' });
     expect(seek.getAttribute('aria-valuetext')).toBe('0:00 of 0:46');
