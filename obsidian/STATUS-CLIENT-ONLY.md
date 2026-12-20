@@ -8,6 +8,27 @@ This file is the lean orientation surface — *read first, update last* (CLAUDE.
 
 ## Current
 
+**Last updated:** 2026-12-20 — **CUT-OVER CAUGHT UP: `maintenance/0.5` EXISTS, `master` IS 0.6.0;
+BUN PINNED TO 1.4.** The cut-over ADR 0042 planned had not happened: #69 landed on `master` with
+`version.txt` still 0.5.1 and no maintenance branch. `maintenance/0.5` is now cut from `8193e27e`,
+the last commit before #69 (`version.txt` 0.5.1), and `master` moves to 0.6.0.
+- **Bun 1.5.0 breaks token issuance:** released 2026-12-18, it rejects the placeholder `x` in the
+  Ed25519 JWK of `apps/auth-service/src/jwt/keys.ts` (`ERR_CRYPTO_INVALID_JWK`). CI (`bun =
+  "latest"`) went red, and a backend image on `oven/bun:1-alpine` would fail every login. #74 pins
+  `.mise.toml` and the image to 1.4 on `master`; #75 cherry-picks it to `maintenance/0.5`. The
+  real fix, deriving the public point without a placeholder, is a Larissa-path change still to do;
+  the pin goes once it lands.
+- **nano-gpt rejects `cache_control`:** since 2026-12-20 every Claude model on nano-gpt answers
+  an immediate `503 model_temporarily_unavailable` when any content block carries `cache_control`
+  (probed live; without it all stream fine). Reported to nano-gpt on Discord; Chris decided not
+  to switch caching off on our side. #73 adds the retried attempts to the stream diagnostic report,
+  which made the user report hard to read.
+
+**Next:** the `keys.ts` fix with Larissa, then unpin Bun on both lines; follow up nano-gpt's
+answer on `cache_control`.
+
+---
+
 **Last updated:** 2026-11-22 — **0.6.0 UNIT 1, MCP AUDIO AND VIDEO, ON `master`; DEVICE TESTS
 OPEN.** PR #69 squashed as `1c7fb36`. MCP tools that make audio or video (ElevenLabs first,
 Higgsfield later) show native players in the tool card: stacked audio rows, inline video tiles.
