@@ -62,3 +62,4 @@ For small, contained decisions (a variable name, a layout choice), a code commen
 - [0042](0042-release-0.6-from-master-before-eidolon.md) — 0.6.0 is released from `master` before Eidolon; `maintenance/0.5` after all
 - [0043](0043-native-players-for-mcp-media.md) — Native players for MCP media, not MCP Apps
 - [0044](0044-reject-cartesia.md) — Cartesia is not integrated: US-only terms and rubber clauses on content
+- [0045](0045-dual-license-crypto.md) — `packages/crypto` is dual-licensed, LGPL-3.0-or-later or Apache-2.0

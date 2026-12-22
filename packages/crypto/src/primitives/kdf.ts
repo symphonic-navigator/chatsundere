@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 
 import { argon2id as argon2idWasm } from 'hash-wasm';
 import { CryptoError } from '../errors.js';

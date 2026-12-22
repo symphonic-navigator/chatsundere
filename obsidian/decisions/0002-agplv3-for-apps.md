@@ -1,7 +1,7 @@
 # ADR 0002: AGPLv3 for apps, LGPLv3 for libraries, MIT for shared types
 
 **Date:** 2026-05-18
-**Status:** Accepted
+**Status:** Accepted; amended by [ADR 0045](0045-dual-license-crypto.md) for `packages/crypto`
 
 ## Context
 

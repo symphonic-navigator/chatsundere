@@ -33,4 +33,7 @@ Property tests live under `tests/property/`. Integration tests at `tests/integra
 
 ## Licence
 
-LGPL-3.0-only. See [`LICENSE`](./LICENSE).
+Dual-licensed under `LGPL-3.0-or-later OR Apache-2.0`. You may use this package under either licence, at your choice:
+
+- GNU Lesser General Public License v3.0 or later, see [`LICENSE-LGPL`](./LICENSE-LGPL)
+- Apache License 2.0, see [`LICENSE-APACHE`](./LICENSE-APACHE)

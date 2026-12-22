@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "license": "LGPL-3.0-only",
+  "license": "LGPL-3.0-or-later OR Apache-2.0",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -12,7 +12,7 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist", "README.md", "SECURITY.md"],
+  "files": ["dist", "README.md", "SECURITY.md", "LICENSE-LGPL", "LICENSE-APACHE"],
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.test.json",

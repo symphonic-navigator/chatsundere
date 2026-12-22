@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 
 import { argon2id, hkdfSha256 } from './primitives/kdf.js';
 import { type AMK, ARGON2ID_PARAMS, type RecoveryKey, asAmk } from './types.js';

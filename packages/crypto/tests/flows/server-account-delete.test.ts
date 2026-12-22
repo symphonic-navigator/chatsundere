@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { getLinkedAccount, putLinkedAccount } from '../../src/db/linked-account.js';
 import { getLocalAccount } from '../../src/db/local-account.js';
