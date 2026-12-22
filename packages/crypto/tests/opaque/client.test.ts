@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 import { beforeAll, describe, expect, it } from 'bun:test';
 import { ready as opaqueReady, server as opaqueServer } from '@serenity-kit/opaque';
 import { toBase64Url } from '../../src/encoding/base64url.js';

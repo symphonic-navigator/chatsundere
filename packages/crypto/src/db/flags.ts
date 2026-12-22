@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 
 import { reqPromise, txDone } from './open.js';
 import { type FlagsRow, STORE_FLAGS } from './schema.js';

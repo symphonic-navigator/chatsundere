@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 
 import { fromBase64Url, toBase64Url } from '../encoding/base64url.js';
 import { CryptoError } from '../errors.js';

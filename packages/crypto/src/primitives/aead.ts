@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 
 import { CryptoError } from '../errors.js';
 import { type AMK, WRAP_ALGO, type WrappedKey } from '../types.js';

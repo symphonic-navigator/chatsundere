@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 
 import { client as opaqueClient } from '@serenity-kit/opaque';
 import { fromBase64Url } from '../encoding/base64url.js';

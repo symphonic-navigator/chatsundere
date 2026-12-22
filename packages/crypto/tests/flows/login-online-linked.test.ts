@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-or-later OR Apache-2.0
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { opaqueServerIdentity } from '@chatsundere/shared-types';
 import { ready as opaqueReady, server as opaqueServer } from '@serenity-kit/opaque';

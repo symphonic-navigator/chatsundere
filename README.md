@@ -163,12 +163,12 @@ SemVer with annotated tags `vX.Y.Z`; the whole process is
 | Path | Licence | Why |
 |---|---|---|
 | `apps/*` | AGPL-3.0-only | Server software stays copyleft, including network use |
-| `packages/crypto` | LGPL-3.0-only | Reusable in other projects, improvements come back |
-| `packages/llm-unified` | LGPL-3.0-only | Same as crypto |
+| `packages/crypto` | LGPL-3.0-or-later OR Apache-2.0 | Reusable in other projects, under either licence |
+| `packages/llm-unified` | LGPL-3.0-only | Reusable in other projects, improvements come back |
 | `packages/shared-types` | MIT | Pure types, trivially reusable |
 | `docs/` | _(see chatsune.me site)_ | Marketing site |
 
-See [ADR 0002](obsidian/decisions/0002-agplv3-for-apps.md) for the AGPL choice.
+See [ADR 0002](obsidian/decisions/0002-agplv3-for-apps.md) for the AGPL choice and [ADR 0045](obsidian/decisions/0045-dual-license-crypto.md) for the dual licence of `packages/crypto`.
 
 ## Further reading
 
