@@ -8,19 +8,9 @@ import type {
 } from '../adapter-contract.js';
 import type { ReasoningControl } from '../catalogue/types.js';
 import type { NormalisedUsage, ReasoningIntent, StreamChunk } from '../types.js';
+import { accumulateToolCalls, flushToolCalls, normaliseFinish } from './_openai-stream.js';
 
 /** One fragmented tool call, accumulated across SSE events. */
-interface PendingToolCall {
-  id: string;
-  name: string;
-  args: string;
-}
-
-function getPending(state: ParseState): Record<string, PendingToolCall> {
-  if (!state.toolCalls) state.toolCalls = {};
-  return state.toolCalls as Record<string, PendingToolCall>;
-}
-
 interface NanoGptUsage {
   prompt_tokens?: number;
   completion_tokens?: number;
@@ -54,20 +44,6 @@ interface NanoGptDelta {
     finish_reason?: string | null;
   }>;
   usage?: NanoGptUsage | null;
-}
-
-type FinishReason = 'stop' | 'length' | 'tool_calls' | 'content_filter' | 'unknown';
-
-function normaliseFinish(reason: string): FinishReason {
-  switch (reason) {
-    case 'stop':
-    case 'length':
-    case 'tool_calls':
-    case 'content_filter':
-      return reason;
-    default:
-      return 'unknown';
-  }
 }
 
 function normaliseUsage(u: NanoGptUsage): NormalisedUsage {
@@ -168,28 +144,10 @@ export function nanoGptSlugSwapAdapter(
       if (reasoning) events.push({ type: 'reasoning', text: reasoning });
       if (choice.delta?.content) events.push({ type: 'token', text: choice.delta.content });
 
-      const pending = getPending(state);
-      for (const tc of choice.delta?.tool_calls ?? []) {
-        const key = String(tc.index ?? 0);
-        const acc = pending[key] ?? { id: '', name: '', args: '' };
-        if (tc.id) acc.id = tc.id;
-        if (tc.function?.name) acc.name = tc.function.name;
-        if (typeof tc.function?.arguments === 'string') acc.args += tc.function.arguments;
-        pending[key] = acc;
-      }
+      accumulateToolCalls(state, choice.delta?.tool_calls);
 
       if (choice.finish_reason) {
-        for (const acc of Object.values(pending)) {
-          if (acc.id && acc.name) {
-            events.push({
-              type: 'tool-call',
-              toolCallId: acc.id,
-              name: acc.name,
-              argumentsJson: acc.args,
-            });
-          }
-        }
-        state.toolCalls = {};
+        flushToolCalls(state, events);
         events.push({ type: 'finish', reason: normaliseFinish(choice.finish_reason) });
       }
       return { events, state };

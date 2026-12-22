@@ -7,28 +7,16 @@ import type {
   WireRequest,
 } from '../adapter-contract.js';
 import type { ReasoningControl } from '../catalogue/types.js';
-import type { NormalisedUsage, StreamChunk } from '../types.js';
+import type { StreamChunk } from '../types.js';
+import {
+  type OpenAiUsage,
+  accumulateToolCalls,
+  flushToolCalls,
+  normaliseFinish,
+  normaliseOpenAiUsage,
+} from './_openai-stream.js';
 
 /** One fragmented tool call, accumulated across SSE events. */
-interface PendingToolCall {
-  id: string;
-  name: string;
-  args: string;
-}
-
-function getPending(state: ParseState): Record<string, PendingToolCall> {
-  if (!state.toolCalls) state.toolCalls = {};
-  return state.toolCalls as Record<string, PendingToolCall>;
-}
-
-interface NovitaUsage {
-  prompt_tokens?: number;
-  completion_tokens?: number;
-  total_tokens?: number;
-  completion_tokens_details?: { reasoning_tokens?: number | null } | null;
-  prompt_tokens_details?: { cached_tokens?: number } | null;
-}
-
 interface NovitaDelta {
   choices?: Array<{
     delta?: {
@@ -42,36 +30,7 @@ interface NovitaDelta {
     };
     finish_reason?: string | null;
   }>;
-  usage?: NovitaUsage | null;
-}
-
-type FinishReason = 'stop' | 'length' | 'tool_calls' | 'content_filter' | 'unknown';
-
-function normaliseFinish(reason: string): FinishReason {
-  switch (reason) {
-    case 'stop':
-    case 'length':
-    case 'tool_calls':
-    case 'content_filter':
-      return reason;
-    default:
-      return 'unknown';
-  }
-}
-
-function normaliseUsage(u: NovitaUsage): NormalisedUsage {
-  const usage: NormalisedUsage = {
-    promptTokens: u.prompt_tokens ?? 0,
-    completionTokens: u.completion_tokens ?? 0,
-    totalTokens: u.total_tokens ?? 0,
-  };
-  // novita nests reasoning_tokens under completion_tokens_details (probed live).
-  // MiniMax M3 omits it entirely on novita — hence the null/undefined guard.
-  const reasoning = u.completion_tokens_details?.reasoning_tokens;
-  if (reasoning !== undefined && reasoning !== null) usage.reasoningTokens = reasoning;
-  const cached = u.prompt_tokens_details?.cached_tokens;
-  if (cached !== undefined) usage.cachedTokens = cached;
-  return usage;
+  usage?: OpenAiUsage | null;
 }
 
 /**
@@ -136,7 +95,9 @@ export function novitaReasoningEffortAdapter(
       const events: StreamChunk[] = [];
       const p = raw as NovitaDelta;
 
-      if (p.usage) events.push({ type: 'usage', usage: normaliseUsage(p.usage) });
+      // novita nests reasoning_tokens under completion_tokens_details (probed live).
+      // MiniMax M3 omits it entirely on novita — hence the null/undefined guard.
+      if (p.usage) events.push({ type: 'usage', usage: normaliseOpenAiUsage(p.usage) });
 
       const choice = p.choices?.[0];
       if (!choice) return { events, state };
@@ -145,28 +106,10 @@ export function novitaReasoningEffortAdapter(
         events.push({ type: 'reasoning', text: choice.delta.reasoning_content });
       if (choice.delta?.content) events.push({ type: 'token', text: choice.delta.content });
 
-      const pending = getPending(state);
-      for (const tc of choice.delta?.tool_calls ?? []) {
-        const key = String(tc.index ?? 0);
-        const acc = pending[key] ?? { id: '', name: '', args: '' };
-        if (tc.id) acc.id = tc.id;
-        if (tc.function?.name) acc.name = tc.function.name;
-        if (typeof tc.function?.arguments === 'string') acc.args += tc.function.arguments;
-        pending[key] = acc;
-      }
+      accumulateToolCalls(state, choice.delta?.tool_calls);
 
       if (choice.finish_reason) {
-        for (const acc of Object.values(pending)) {
-          if (acc.id && acc.name) {
-            events.push({
-              type: 'tool-call',
-              toolCallId: acc.id,
-              name: acc.name,
-              argumentsJson: acc.args,
-            });
-          }
-        }
-        state.toolCalls = {};
+        flushToolCalls(state, events);
         events.push({ type: 'finish', reason: normaliseFinish(choice.finish_reason) });
       }
       return { events, state };
