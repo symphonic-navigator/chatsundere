@@ -13,7 +13,10 @@ import { getRandomBytes } from '../primitives/random.js';
 import { ALGO_VERSION, type AMK, ARGON2ID_PARAMS, WRAP_ALGO, asAmk } from '../types.js';
 
 /** Which kind of transfer pack the ciphertext encloses. */
-export type EnclosedFormat = 'chatsundere/persona' | 'chatsundere/knowledge';
+export type EnclosedFormat =
+  | 'chatsundere/persona'
+  | 'chatsundere/knowledge'
+  | 'chatsundere/account';
 
 /** Argon2id parameters stored with the container so a future cost bump can still decrypt old files. */
 export interface ExportKdfParams {

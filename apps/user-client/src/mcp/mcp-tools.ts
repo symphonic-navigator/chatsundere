@@ -190,8 +190,8 @@ async function titlesOfEarlier(
 
 /**
  * Save the audio and video of a successful result and tell the model, in one line, what the
- * user truly sees. A save failure never fails the tool. Signed URLs go only into the pill's
- * media items, never into the output. The line leads the output because a replayed result
+ * user truly sees. A save failure never fails the tool. The line itself names no URL; what
+ * the server returned stays as it came, signed links included, and exports strip those. The line leads the output because a replayed result
  * keeps only its head, and the names in it are what later turns refer to.
  */
 async function withMedia(

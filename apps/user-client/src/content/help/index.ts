@@ -29,6 +29,7 @@ import recentlyDeleted from './recently-deleted.md?raw';
 import recovery from './recovery.md?raw';
 import serverLinking from './server-linking.md?raw';
 import settingsExpert from './settings-expert.md?raw';
+import settingsExport from './settings-export.md?raw';
 import settingsImages from './settings-images.md?raw';
 import settingsProviders from './settings-providers.md?raw';
 import settingsVoice from './settings-voice.md?raw';
@@ -69,6 +70,7 @@ export type HelpKey =
   | 'settings-voice'
   | 'settings-images'
   | 'settings-expert'
+  | 'settings-export'
   | 'treasury'
   | 'treasury-templates'
   | 'circle'
@@ -107,6 +109,7 @@ export const HELP_DOCS: Record<HelpKey, { title: string; markdown: string }> = {
   'settings-voice': { title: 'Voice — help', markdown: settingsVoice },
   'settings-images': { title: 'Images — help', markdown: settingsImages },
   'settings-expert': { title: '"Ask an Expert" — help', markdown: settingsExpert },
+  'settings-export': { title: 'Export everything — help', markdown: settingsExport },
   treasury: { title: 'My Treasury — help', markdown: treasury },
   'treasury-templates': { title: 'Templates — help', markdown: treasuryTemplates },
   circle: { title: 'My Circle — help', markdown: circle },

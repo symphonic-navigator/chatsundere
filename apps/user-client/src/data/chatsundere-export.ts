@@ -27,7 +27,7 @@ import { withoutMediaSources } from '../mcp/media-items.js';
 import { fetchRowBlob, resolveBlobBytes } from '../sync/blob-fetch.js';
 
 /** Encrypt a plaintext pack Blob under `password` when one is given; otherwise return it unchanged. */
-async function maybeEncrypt(
+export async function maybeEncrypt(
   plain: Blob,
   enclosedFormat: EnclosedFormat,
   password: string | undefined,
@@ -47,7 +47,7 @@ export const EXPORT_FETCH_TIMEOUT_MS = 20_000;
  * (which also hydrates the row). `null` when they cannot be had on this device:
  * the oversize sentinel, no ref, no key material, offline, or a failed fetch.
  */
-async function localOrFetched(
+export async function localOrFetched(
   collection: SyncCollection,
   key: string,
   field: string,

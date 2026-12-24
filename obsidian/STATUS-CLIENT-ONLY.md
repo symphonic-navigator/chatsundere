@@ -8,6 +8,20 @@ This file is the lean orientation surface — *read first, update last* (CLAUDE.
 
 ## Current
 
+**Last updated:** 2026-12-24 — **EXPORT EVERYTHING, PULL REQUEST OPEN.** *My Settings → Export
+everything* writes the whole account as one `chatsundere/account` file (gzipped tar, a password on
+by default), for moving to Chatsuki, which has the import. Rows keep their ids; no key or sign-in is
+in it; missing files are listed by name. Spec
+`superpowers/specs/2026-12-24-export-everything-design.md`.
+- **Audits:** Larissa found no critical or high; her two mediums are fixed (signed links in tool
+  results, also in the persona pack; keys in the path of MCP and proxy addresses). Laura's one hard
+  defect (the page promised an import that did not exist yet) is fixed by wording, her soft notes
+  are taken over.
+- **Still open:** Chris's merge and the spec's "Manual verification" (8 steps). Then an entry in the
+  0.6.0 version diary in Kumbu².
+
+---
+
 **Last updated:** 2026-12-20 — **CUT-OVER CAUGHT UP: `maintenance/0.5` EXISTS, `master` IS 0.6.0;
 BUN PINNED TO 1.4.** The cut-over ADR 0042 planned had not happened: #69 landed on `master` with
 `version.txt` still 0.5.1 and no maintenance branch. `maintenance/0.5` is now cut from `8193e27e`,
