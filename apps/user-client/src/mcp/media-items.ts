@@ -29,11 +29,33 @@ export interface McpMediaContext {
   titleOf?: (artefactId: string) => Promise<string | null>;
 }
 
+// The query may be inside JSON inside JSON, so an escaped `&` belongs to it and a lone
+// backslash (before a closing quote) does not.
+const LINK_WITH_QUERY = /(https?:\/\/[^\s"'<>?#\\]+)\?((?:\\*u0026|[^\s"'<>\\)\]])*)/gi;
+const GRANTS_ACCESS =
+  /(?:^|&|u0026|amp;)[^=&]*(?:sig|token|expires|credential|policy|key|secret|auth|x-amz-|x-goog-)[^=&]*=/i;
+
+/** The text with every link that carries its own permission cut before the query. */
+export function withoutSignedQueries(text: string): string {
+  return text.replace(LINK_WITH_QUERY, (whole, address: string, query: string) =>
+    GRANTS_ACCESS.test(query) ? address : whole,
+  );
+}
+
+function mapStrings(value: unknown, change: (text: string) => string): unknown {
+  if (typeof value === 'string') return change(value);
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, change));
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapStrings(v, change)]));
+}
+
 /**
- * A pill payload with no media `source` left: a transfer pack must not carry signed links
- * out (they are bearer tokens), nor bring links in that a card would then fetch on its own.
+ * A pill payload with no media `source` left, and no signed link in what the tool returned:
+ * a transfer pack must not carry them out (they are bearer tokens), nor bring links in that
+ * a card would then fetch on its own.
  */
-export function withoutMediaSources(payload: unknown): unknown {
+export function withoutMediaSources(whole: unknown): unknown {
+  const payload = mapStrings(whole, withoutSignedQueries);
   if (payload === null || typeof payload !== 'object') return payload;
   const media = (payload as { media?: unknown }).media;
   if (!Array.isArray(media)) return payload;

@@ -44,6 +44,7 @@ import { ProjectsListPage } from './routes/app/projects/list.js';
 import { ProjectTreePage } from './routes/app/projects/tree.js';
 import { Settings as MySettings } from './routes/app/settings.js';
 import { SettingsExpertPage } from './routes/app/settings/expert.js';
+import { SettingsExportPage } from './routes/app/settings/export.js';
 import { SettingsImagesPage } from './routes/app/settings/images.js';
 import { SettingsPreviewsPage } from './routes/app/settings/previews.js';
 import { SettingsProviderPage } from './routes/app/settings/provider.js';
@@ -190,6 +191,7 @@ export function App() {
                   <Route path="/app/settings/voice" element={<SettingsVoicePage />} />
                   <Route path="/app/settings/images" element={<SettingsImagesPage />} />
                   <Route path="/app/settings/expert" element={<SettingsExpertPage />} />
+                  <Route path="/app/settings/export" element={<SettingsExportPage />} />
                   <Route path="/app/settings/previews" element={<SettingsPreviewsPage />} />
                   <Route element={<ProjectsGate />}>
                     <Route path="/app/projects" element={<ProjectsListPage />} />

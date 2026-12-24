@@ -3,6 +3,7 @@ import { aggregateServiceKinds } from '@chatsundere/llm-unified';
 import {
   AudioLines,
   Boxes,
+  FileDown,
   FlaskConical,
   FolderOpen,
   Globe,
@@ -107,6 +108,13 @@ export function Settings(): JSX.Element {
           label="Previews"
           to="/app/settings/previews"
           meta="try early features"
+        />
+        <NavTile
+          colour="green"
+          icon={FileDown}
+          label="Export everything"
+          to="/app/settings/export"
+          meta="one file · move to Chatsuki"
         />
         {projectsOn ? <ProjectsTile /> : null}
       </div>

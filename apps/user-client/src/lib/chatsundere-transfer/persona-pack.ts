@@ -91,7 +91,8 @@ const MEDIA_MIME: Readonly<Record<string, string>> = {
   mov: 'video/quicktime',
 };
 
-function extFor(mime: string): string {
+/** The extension a blob of this mime travels under. */
+export function extFor(mime: string): string {
   const media = MEDIA_EXT[mime];
   if (media) return media;
   if (mime.includes('png')) return 'png';

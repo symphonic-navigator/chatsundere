@@ -2,7 +2,10 @@
 
 export const TRANSFER_VERSION = 1;
 
-export type TransferFormat = 'chatsundere/persona' | 'chatsundere/knowledge';
+export type TransferFormat =
+  | 'chatsundere/persona'
+  | 'chatsundere/knowledge'
+  | 'chatsundere/account';
 
 export interface PersonaManifest {
   format: 'chatsundere/persona';
@@ -22,11 +25,33 @@ export interface KnowledgeManifest {
   source: { libraryName: string };
 }
 
+/** A file "Export everything" could not include, by name and by where it belongs. */
+export interface MissingFile {
+  kind: 'avatar' | 'attachment' | 'artefact' | 'project-file';
+  name: string;
+  /** The persona's or the project's name. */
+  owner: string;
+  /** The chat's title, where there is one. */
+  chat: string | null;
+}
+
+export interface AccountManifest {
+  format: 'chatsundere/account';
+  version: number;
+  exportedAt: string;
+  appVersion: string;
+  /** Whether pictures, audio and video travel. Avatars always do. */
+  included: { media: boolean };
+  /** Rows per file of the archive, so that an importer can check what it restored. */
+  counts: Record<string, number>;
+  missing: MissingFile[];
+}
+
 export interface EncryptedManifest {
   format: 'chatsundere/encrypted';
   version: number;
   algoVersion: string;
-  enclosedFormat: 'chatsundere/persona' | 'chatsundere/knowledge';
+  enclosedFormat: TransferFormat;
   kdf: {
     name: 'argon2id';
     salt: string;
@@ -46,6 +71,7 @@ export type DetectedFormat =
   | 'chatsune/knowledge'
   | 'chatsundere/persona'
   | 'chatsundere/knowledge'
+  | 'chatsundere/account'
   | 'chatsundere/encrypted'
   | 'unknown';
 
@@ -54,6 +80,7 @@ const KNOWN: ReadonlySet<string> = new Set([
   'chatsune/knowledge',
   'chatsundere/persona',
   'chatsundere/knowledge',
+  'chatsundere/account',
   'chatsundere/encrypted',
 ]);
 

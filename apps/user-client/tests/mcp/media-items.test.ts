@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest';
 import type { MediaRef } from '../../src/mcp/media-extract.js';
-import { type MediaItem, modelLineFor, titleFor } from '../../src/mcp/media-items.js';
+import {
+  type MediaItem,
+  modelLineFor,
+  titleFor,
+  withoutSignedQueries,
+} from '../../src/mcp/media-items.js';
 
 const ref = (over: Partial<MediaRef> = {}): MediaRef => ({
   key: 'gen:G1',
@@ -15,6 +20,20 @@ const ref = (over: Partial<MediaRef> = {}): MediaRef => ({
 
 const item = (key: string, status: MediaItem['status'], over: Partial<MediaItem> = {}) =>
   ({ key, kind: 'audio', mime: 'audio/mpeg', title: 'Audio 1', status, ...over }) as MediaItem;
+
+describe('withoutSignedQueries', () => {
+  const signed = 'https://cdn.example/a.mp3?Expires=9&X-Amz-Signature=abc';
+  it('cuts signed links, escaped ones in nested JSON too, and leaves the rest', () => {
+    expect(withoutSignedQueries(`See ${signed}, then`)).toBe('See https://cdn.example/a.mp3 then');
+    const nested = JSON.stringify({
+      text: JSON.stringify({ url: signed.replace('&', '\\u0026') }),
+    });
+    const text = JSON.parse(withoutSignedQueries(nested)).text as string;
+    expect(text).not.toContain('abc');
+    expect(JSON.parse(text)).toEqual({ url: 'https://cdn.example/a.mp3' });
+    expect(withoutSignedQueries('https://a.example/?q=sea&page=2')).toContain('?q=sea&page=2');
+  });
+});
 
 describe('titleFor', () => {
   it('numbers files by kind when there is no provider name', () => {
