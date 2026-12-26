@@ -77,6 +77,9 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.FRONTEND_IMAGE }}
+          # Left to itself, the action adds `latest` to every stable tag, so a
+          # maintenance tag would move it back. Only the line below decides.
+          flavor: latest=false
           # `latest` moves ONLY on the highest stable v*.*.* tag, never on a
           # branch push or a maintenance tag below it — WUD watches :latest, so
           # a release is a conscious tag, not every merge. A push to master or
@@ -195,6 +198,9 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.BACKEND_IMAGE }}
+          # Left to itself, the action adds `latest` to every stable tag, so a
+          # maintenance tag would move it back. Only the line below decides.
+          flavor: latest=false
           # `latest` moves ONLY on the highest stable v*.*.* tag, never on a
           # branch push or a maintenance tag below it — WUD watches :latest, so
           # a release is a conscious tag, not every merge. A push to master or
