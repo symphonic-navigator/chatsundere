@@ -64,11 +64,12 @@ trap 'exit 143' TERM
 mkdir "$WORK"
 
 # The pinned MinIO image can no longer be pulled, so a restore on a fresh host
-# needs this copy. It is public software, hence unencrypted, and saved once.
-if [ ! -f "$DIR/minio-image.tar.gz" ]; then
+# needs this copy, saved once. It is no secret, but encrypted all the same: age
+# detects tampering, so the off-site store cannot swap in another image.
+if [ ! -f "$DIR/minio-image.tar.gz.age" ]; then
   MINIO_IMAGE=$("${COMPOSE[@]}" config --images | grep -E '(^|/)minio/minio(:|@)' | head -1)
-  docker save "$MINIO_IMAGE" | gzip > "$DIR/minio-image.tar.gz.partial"
-  mv "$DIR/minio-image.tar.gz.partial" "$DIR/minio-image.tar.gz"
+  docker save "$MINIO_IMAGE" | gzip | encrypt > "$DIR/minio-image.tar.gz.age.partial"
+  mv "$DIR/minio-image.tar.gz.age.partial" "$DIR/minio-image.tar.gz.age"
 fi
 
 # postgres-init/ and the compose file belong to the secrets: together they

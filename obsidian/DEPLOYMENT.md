@@ -446,12 +446,16 @@ pause while it copies; clients queue their changes and catch up.
 
 3. Run `./backup.sh` once by hand, then daily, e.g. from cron:
    `15 4 * * * cd /opt/chatsundere && ./backup.sh`
-4. Copy the backups **to another provider or home**, `minio-image.tar.gz`
+4. Copy the backups **to another provider or home**, `minio-image.tar.gz.age`
    included: `rsync -a user@your-vps:/opt/chatsundere/backups/ ./chatsundere-backups/`.
    A backup that exists only on the server is lost with it.
 
-`minio-image.tar.gz` is there because the pinned MinIO image can no longer be
+`minio-image.tar.gz.age` is there because the pinned MinIO image can no longer be
 pulled: a fresh host cannot start the stack without it.
+
+age detects a changed file, but it does not prove who made it: anyone who knows
+the public key can encrypt a forged backup. So don't publish that key or leave it
+with the off-site copies.
 
 **Restoring onto a fresh host** (Docker, `age` and Traefik in place, the Traefik
 network named as before; `K` is the private key, needed only for the restore):
@@ -463,7 +467,7 @@ B=/root/chatsundere-backups/chatsundere-20270101T031500Z
 DC="docker compose --env-file deployment.env -f docker-compose.yml"
 
 (cd "$B" && sha256sum -c SHA256SUMS)
-gunzip -c "$B/../minio-image.tar.gz" | docker load
+age -d -i "$K" "$B/../minio-image.tar.gz.age" | gunzip | docker load
 mkdir -p /opt/chatsundere && cd /opt/chatsundere
 age -d -i "$K" "$B/config.tar.age" | tar -xpf -
 $DC create
