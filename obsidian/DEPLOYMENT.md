@@ -427,6 +427,66 @@ take them close together. Skew self-heals (a client re-uploads a blob the server
 lost, idempotently, under deterministic sealing), but avoid it where you can.
 Redis is safe to lose (rate-limit counters and the deny-list rebuild).
 
+**Taking backups with `backup.sh`.** `generate.sh` puts it beside `install.sh`; on
+an older installation, copy `deploy/backup.sh` into the deployment directory. It
+writes both databases, the blob volume and the deployment directory, each
+encrypted with [age](https://age-encryption.org) to a public key. `sync` and MinIO
+pause while it copies; clients queue their changes and catch up.
+
+1. On your own machine, not on the server: `age-keygen -o chatsundere-backup.key`.
+   Keep that file in a safe place (a password manager, say). Without it no backup
+   can be opened.
+2. On the server, install `age` and create `backup.env` beside `deployment.env`:
+
+   | Variable | Required | Meaning | Example |
+   |---|---|---|---|
+   | `BACKUP_AGE_RECIPIENT` | yes | the public key `age-keygen` printed | `age1…` |
+   | `BACKUP_DIR` | no | where backups go; default `./backups` | `/var/backups/chatsundere` |
+   | `BACKUP_KEEP` | no | how many to keep on the server; default 7 | `14` |
+
+3. Run `./backup.sh` once by hand, then daily, e.g. from cron:
+   `15 4 * * * cd /opt/chatsundere && ./backup.sh`
+4. Copy the backups **to another provider or home**, `minio-image.tar.gz.age`
+   included: `rsync -a user@your-vps:/opt/chatsundere/backups/ ./chatsundere-backups/`.
+   A backup that exists only on the server is lost with it.
+
+`minio-image.tar.gz.age` is there because the pinned MinIO image can no longer be
+pulled: a fresh host cannot start the stack without it.
+
+age detects a changed file, but it does not prove who made it: anyone who knows
+the public key can encrypt a forged backup. So don't publish that key or leave it
+with the off-site copies.
+
+**Restoring onto a fresh host** (Docker, `age` and Traefik in place, the Traefik
+network named as before; `K` is the private key, needed only for the restore):
+
+```bash
+set -euo pipefail
+K=/root/chatsundere-backup.key
+B=/root/chatsundere-backups/chatsundere-20270101T031500Z
+DC="docker compose --env-file deployment.env -f docker-compose.yml"
+
+(cd "$B" && sha256sum -c SHA256SUMS)
+age -d -i "$K" "$B/../minio-image.tar.gz.age" | gunzip | docker load
+mkdir -p /opt/chatsundere && cd /opt/chatsundere
+age -d -i "$K" "$B/config.tar.age" | tar -xpf -
+$DC create
+age -d -i "$K" "$B/minio_data.tar.age" |
+  docker run --rm -i --entrypoint tar -v chatsundere_minio_data:/v postgres:16-alpine -C /v -xpf -
+$DC up -d --wait postgres
+for db in auth_db sync_db; do
+  age -d -i "$K" "$B/$db.dump.age" |
+    $DC exec -T postgres pg_restore -U chatsundere --clean --if-exists --exit-on-error -d "$db"
+done
+$DC run --rm -T --no-deps sync sh -c 'cd apps/sync-service && bun tools/re-epoch.ts --yes'
+$DC up -d
+```
+
+`chatsundere_minio_data` and `-U chatsundere` assume the default `INSTANCE_NAME`
+and `POSTGRES_USER`. `re-epoch` runs before sync starts, so no extra restart is
+needed. Never run `generate.sh` for a restore: it mints new secrets. Afterwards
+sign in, open an old chat and an old image, and delete the key from the host.
+
 > **Restore runbook — flip the epoch.** The sync `instance_epoch` lives *inside*
 > the Postgres backup (`sync_meta`), so a plain `pg_restore` reinstates the **old**
 > epoch and **no client recovery fires** — exactly the silent divergence the epoch

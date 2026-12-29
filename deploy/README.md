@@ -53,6 +53,8 @@ need no manual migration step), and bootstraps your first admin.
 - **Back up `deployment.env`** — it now holds `OPAQUE_SERVER_SETUP` and the
   HMAC/JWT keys. Losing them is unrecoverable; rotating OPAQUE bricks every
   account's passphrase auth.
+- **Set up `backup.sh`** (encrypted backups of databases, blobs and secrets) and
+  copy the results off the host: `../obsidian/DEPLOYMENT.md` §7.
 - Point a client at `https://app.<your-domain>`; the admin console is at
   `https://app.<your-domain>/admin/`.
 

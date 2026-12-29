@@ -25,6 +25,16 @@
 > backend go-live"), F2 (Tier-4 step-up, "before more than one operator" — the
 > alpha testers are in). See [[insights/follow-ups-index]].
 
+**Last updated:** 2026-12-29 — **ENCRYPTED BACKUPS, PULL REQUEST OPEN.** New
+`deploy/backup.sh` writes both databases, the blob volume and the deployment
+directory, encrypted with age to a public key; `generate.sh` ships it. It also keeps
+the pinned MinIO image, which can no longer be pulled. Guide and restore commands:
+[[DEPLOYMENT]] chapter 7. Backup, restore, a failure midway and pruning were tested
+on a throwaway stack with the real backend image, but with a stand-in for MinIO.
+**Still open:** Chris's merge, a trial restore of the first real backup, and the copy
+to a place outside Hetzner. The move from MinIO to Garage stays a separate, guided
+step. Notes on moving hosts and Hetzner's terms: Kumbu² `/SWE/Chatsundere/Operations/`.
+
 **Last updated:** 2026-07-16 — **Watchtower→WUD migration landed.**
 `containrrr/watchtower` was archived 2025-12-17; replaced with maintained
 `getwud/wud`. New host-level updater `infra/compose.wud.yml` — **one WUD per host**
