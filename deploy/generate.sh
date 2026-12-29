@@ -135,7 +135,8 @@ chmod 600 out/deployment.env
 # No error-swallowing here: we cd'd to our own directory, so a failing copy is a
 # real fault and must not leave the listing lying about what was generated.
 cp install.sh out/install.sh
-chmod +x out/install.sh
+cp backup.sh out/backup.sh
+chmod +x out/install.sh out/backup.sh
 
 echo
 echo "Generated out/:"
